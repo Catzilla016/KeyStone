@@ -20,3 +20,4 @@ def derive_key(password: str, salt: bytes) -> bytes:
     )
 
     return key
+
