@@ -11,12 +11,13 @@ def generate_salt(length: int = 16) -> bytes:
     
     return secrets.token_bytes(length)
 
-def derive_key(password: str, salt: bytes) -> bytes:
+
+def derive_key(password: str, salt: bytes, time_cost: int = TIME_COST, memory_cost: int = MEMORY_COST, parallelism: int = PARALLELISM, hash_len: int = KEY_LENGTH) -> bytes:
     """Derive a key from the given password and salt using Argon2."""
 
     key = hash_secret_raw(
         password.encode(), salt,
-        time_cost=TIME_COST, memory_cost=MEMORY_COST, parallelism=PARALLELISM, hash_len=KEY_LENGTH, type=Type.ID
+        time_cost=time_cost, memory_cost=memory_cost, parallelism=parallelism, hash_len=hash_len, type=Type.ID
     )
 
     return key
