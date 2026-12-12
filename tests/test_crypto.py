@@ -20,22 +20,20 @@ def test_encryption_same_data_twice():
     assert encrypt(key, plaintext) != encrypt(key, plaintext)  # Encrypting the same data twice should produce different ciphertexts due to the random nonce.
 
 def test_decrypt_with_wrong_key():
+    key1 = derive_key("password1", generate_salt())
+    key2 = derive_key("password2", generate_salt())
+    plaintext = b"Secret message"
+    encrypted_data = encrypt(key1, plaintext)
     with pytest.raises(InvalidTag):
-        key1 = derive_key("password1", generate_salt())
-        key2 = derive_key("password2", generate_salt())
-        plaintext = b"Secret message"
-        encrypted_data = encrypt(key1, plaintext)
-        
         decrypt(key2, encrypted_data)# Decryption should fail with the wrong key
         # An exception should be raised when trying to decrypt with the wrong key
 
 def test_tampering_fail():
+    key = derive_key("password", generate_salt())
+    plaintext = b"Secret message"
+    encrypted_data = encrypt(key, plaintext)
+    ecrypted_data = bytearray(encrypted_data)
+    ecrypted_data[-1] ^= 0x01  # Tamper with the last byte of the encrypted data
     with pytest.raises(InvalidTag):
-        key = derive_key("password", generate_salt())
-        plaintext = b"Secret message"
-        encrypted_data = encrypt(key, plaintext)
-        ecrypted_data = bytearray(encrypted_data)
-        ecrypted_data[-1] ^= 0x01  # Tamper with the last byte of the encrypted data
-        
         decrypt(key, bytes(ecrypted_data))# Decryption should fail due to tampering
         # An exception should be raised when trying to decrypt tampered data
